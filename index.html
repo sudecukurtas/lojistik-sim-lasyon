@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Ticaret Lojistik Simülasyonu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --panel-bg: rgba(30, 41, 59, 0.85);
+            --panel-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-primary: #3b82f6;
+            --accent-hover: #2563eb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --font-family: 'Inter', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+        }
+
+        .app-container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 340px;
+            background: var(--panel-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-right: 1px solid var(--panel-border);
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            overflow-y: auto;
+            z-index: 10;
+            box-shadow: 4px 0 24px rgba(0,0,0,0.4);
+        }
+
+        .sidebar-header {
+            margin-bottom: 24px;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            background: linear-gradient(90deg, #60a5fa, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-header p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .controls-section {
+            margin-bottom: 24px;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid var(--panel-border);
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.02);
+        }
+
+        .controls-section h3 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+
+        .control-group {
+            margin-bottom: 16px;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .control-group label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .control-group label span {
+            color: var(--accent-primary);
+            background: rgba(59, 130, 246, 0.15);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent-primary);
+            cursor: pointer;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255,255,255,0.1);
+            appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+            transition: transform 0.1s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--panel-border);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.85rem;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        select:focus {
+            border-color: var(--accent-primary);
+        }
+
+        select option {
+            background: var(--bg-dark);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-main);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .btn.primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--panel-border);
+        }
+        
+        .btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .btn.danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn.danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4);
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            position: relative;
+        }
+
+        /* STATS PANEL */
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+            z-index: 5;
+        }
+
+        .stat-card {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            transition: transform 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.1), rgba(255,255,255,0.4), rgba(255,255,255,0.1));
+            opacity: 0.5;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .stat-title {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .text-success { color: var(--success); }
+        .text-danger { color: var(--danger); }
+        .text-warning { color: var(--warning); }
+        .text-info { color: #38bdf8; }
+
+        /* CANVAS CONTAINER */
+        .canvas-container {
+            flex: 1;
+            background: #0b1120;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.8), 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        canvas {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 16px;
+        }
+
+        .legend {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--panel-border);
+            display: flex;
+            gap: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        /* EVENT LOGS */
+        .log-panel {
+            margin-top: 24px;
+            height: 160px;
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+        }
+
+        .log-panel h3 {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        #eventLogs {
+            list-style: none;
+            overflow-y: auto;
+            flex: 1;
+            font-size: 0.85rem;
+            font-family: 'Inter', sans-serif;
+            padding-right: 10px;
+        }
+
+        #eventLogs::-webkit-scrollbar {
+            width: 6px;
+        }
+        #eventLogs::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2);
+            border-radius: 3px;
+        }
+
+        #eventLogs li {
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            line-height: 1.4;
+            animation: slideIn 0.3s ease-out forwards;
+            opacity: 0;
+            transform: translateX(-10px);
+        }
+
+        @keyframes slideIn {
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        #eventLogs li .time {
+            color: var(--accent-primary);
+            font-weight: 700;
+            font-family: monospace;
+            background: rgba(59, 130, 246, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+
+        #eventLogs li .msg {
+            flex: 1;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar: Controls -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Lojistik Simülasyonu</h2>
+                <p>Ajan Tabanlı & Ayrık Olay Modeli</p>
+            </div>
+
+            <div class="controls-section">
+                <h3>Aksiyonlar</h3>
+                <div class="btn-group">
+                    <button id="btnStart" class="btn primary">Başlat</button>
+                    <button id="btnPause" class="btn secondary">Duraklat</button>
+                    <button id="btnReset" class="btn danger">Sıfırla</button>
+                </div>
+            </div>
+
+            <div class="controls-section">
+                <h3>Çevresel Faktörler</h3>
+                
+                <div class="control-group">
+                    <label for="sliderTraffic">Trafik Yoğunluğu <span><span id="valTraffic">20</span>%</span></label>
+                    <input type="range" id="sliderTraffic" min="0" max="100" value="20">
+                </div>
+
+                <div class="control-group">
+                    <label for="selectVehicleType">Filo Araç Tipi</label>
+                    <select id="selectVehicleType">
+                        <option value="motorcycle">🏍️ Motosiklet (Hızlı, Orta CO2)</option>
+                        <option value="van">🚐 Ticari Panelvan (Yavaş, Yüksek CO2)</option>
+                        <option value="ev">⚡ Elektrik Araç (Yavaş, Sıfır CO2)</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="selectWeather">Hava Durumu</label>
+                    <select id="selectWeather">
+                        <option value="sunny">☀️ Güneşli (Optimal)</option>
+                        <option value="rainy">🌧️ Yağmurlu (Hız -20%)</option>
+                        <option value="snowy">❄️ Karlı (Hız -50%, Kaza Riski)</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="sliderCustomerAbsence">Müşteri Yokluğu <span><span id="valCustomerAbsence">5</span>%</span></label>
+                    <input type="range" id="sliderCustomerAbsence" min="0" max="50" value="5">
+                </div>
+            </div>
+
+            <div class="controls-section">
+                <h3>Operasyonel Ayarlar</h3>
+                <div class="control-group">
+                    <label for="sliderOrderRate">Sipariş Hızı <span><span id="valOrderRate">2</span> /sn</span></label>
+                    <input type="range" id="sliderOrderRate" min="1" max="10" value="2">
+                </div>
+
+                <div class="control-group">
+                    <label for="sliderCourierCount">Kurye Sayısı <span><span id="valCourierCount">5</span></span></label>
+                    <input type="range" id="sliderCourierCount" min="1" max="50" value="5">
+                </div>
+                
+                <div class="control-group">
+                    <label for="sliderSimSpeed">Simülasyon Hızı <span><span id="valSimSpeed">1</span>x</span></label>
+                    <input type="range" id="sliderSimSpeed" min="1" max="10" value="1">
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content: Canvas & Stats -->
+        <main class="main-content">
+            <div class="stats-panel">
+                <div class="stat-card">
+                    <span class="stat-title">Başarılı Teslimat</span>
+                    <span class="stat-value text-success" id="statSuccess">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-title">Başarısız / İade</span>
+                    <span class="stat-value text-danger" id="statFailed">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-title">Ortalama Süre</span>
+                    <span class="stat-value text-info" id="statAvgTime">0.0 dk</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-title">Kat Edilen Mesafe</span>
+                    <span class="stat-value" id="statDistance">0.00 km</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-title">Ölü Kilometre (Boş)</span>
+                    <span class="stat-value text-muted" id="statDeadDistance">0.00 km</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-title">İlk Seferde Başarı</span>
+                    <span class="stat-value text-info" id="statSuccessRate">0.0%</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-title">CO2 Emisyonu</span>
+                    <span class="stat-value text-warning" id="statCO2">0.00 kg</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-title">Sürüş / Bekleme Süresi</span>
+                    <span class="stat-value text-muted" style="font-size: 1.2rem;" id="statDriveIdle">0.0 / 0.0 dk</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-title">Üretilen Telemetri (Satır)</span>
+                    <span class="stat-value text-info" id="statTelemetry">0</span>
+                </div>
+            </div>
+
+            <div class="canvas-container">
+                <canvas id="simulationCanvas"></canvas>
+                
+                <div class="legend">
+                    <div class="legend-item"><span class="legend-color" style="background: #38bdf8; color: #38bdf8;"></span> Depo</div>
+                    <div class="legend-item"><span class="legend-color" style="background: #10b981; color: #10b981;"></span> Müşteri</div>
+                    <div class="legend-item"><span class="legend-color" style="background: #f59e0b; color: #f59e0b;"></span> Kurye (Dolu)</div>
+                    <div class="legend-item"><span class="legend-color" style="background: #94a3b8; color: #94a3b8;"></span> Kurye (Boş)</div>
+                </div>
+            </div>
+            
+            <div class="log-panel" id="logPanel">
+                <h3>Olay Günlüğü (Canlı Loglar)</h3>
+                <ul id="eventLogs"></ul>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- CONFIGURATION & STATE ---
+        const canvas = document.getElementById('simulationCanvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.querySelector('.canvas-container');
+
+        // Set canvas size based on container
+        function resizeCanvas() {
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            depot.x = canvas.width / 2;
+            depot.y = canvas.height / 2;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        
+
+        const params = {
+            traffic: 20,
+            weather: 'sunny',
+            customerAbsence: 5,
+            orderRate: 2,
+            courierCount: 5,
+            simSpeed: 1,
+            vehicleType: 'motorcycle'
+        };
+
+        const stats = {
+            success: 0,
+            failed: 0,
+            totalDeliveryTime: 0,
+            totalDistance: 0,
+            deadDistance: 0,
+            co2: 0,
+            drivingTime: 0,
+            idleTime: 0,
+            telemetryCount: 0
+        };
+
+        const WEATHER_SPEED_MULTI = { sunny: 1, rainy: 0.7, snowy: 0.4 };
+        const WEATHER_FAIL_RISK = { sunny: 0, rainy: 0.05, snowy: 0.15 };
+        const BASE_SPEED = 2.5;
+        const DISTANCE_SCALE = 0.015;
+
+        // Vehicle specific modifiers
+        const VEHICLE_STATS = {
+            motorcycle: { speedMulti: 1.2, trafficResist: 0.7, co2PerKm: 0.05 },
+            van: { speedMulti: 0.9, trafficResist: 0.3, co2PerKm: 0.18 },
+            ev: { speedMulti: 0.9, trafficResist: 0.3, co2PerKm: 0.00 }
+        };
+
+        let isRunning = false;
+        let lastTime = 0;
+        let orderTimer = 0;
+        let simTime = 0;
+        
+        let mapOffset = 0; // for animated background grid
+
+        const depot = { x: 0, y: 0, size: 40 }; // set in resize
+        let couriers = [];
+        let customers = [];
+        let pendingPackages = [];
+        let particles = [];
+
+        // --- VISUAL EFFECTS (PARTICLES) ---
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.vx = (Math.random() - 0.5) * 4;
+                this.vy = (Math.random() - 0.5) * 4;
+                this.life = 1;
+                this.decay = Math.random() * 0.02 + 0.02;
+                this.size = Math.random() * 3 + 2;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.life -= this.decay;
+            }
+            draw(ctx) {
+                ctx.globalAlpha = Math.max(0, this.life);
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        function createExplosion(x, y, color) {
+            for(let i=0; i<15; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        // --- AGENT CLASSES ---
+        class Customer {
+            constructor(id, x, y) {
+                this.id = id;
+                this.x = x;
+                this.y = y;
+                this.size = 6;
+                this.createdAt = simTime;
+                this.pulseTime = 0;
+
+                // Assign Priority based on report definitions
+                let rnd = Math.random();
+                if(rnd > 0.9) this.priority = 'Hızlı Teslimat';
+                else if (rnd > 0.7) this.priority = 'Aynı Gün';
+                else this.priority = 'Standart';
+            }
+
+            draw(ctx) {
+                this.pulseTime += 0.05;
+                let currentSize = this.size + Math.sin(this.pulseTime) * 2;
+                
+                // Outer glow
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#10b981';
+                
+                ctx.fillStyle = '#10b981';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, currentSize, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        class Courier {
+            constructor(id) {
+                this.id = id;
+                this.x = depot.x;
+                this.y = depot.y;
+                this.size = 8;
+                this.state = 'idle'; 
+                this.targetCustomer = null;
+                this.currentPackageId = null;
+                this.packageCreatedAt = 0;
+                this.trail = [];
+            }
+
+            update(dt) {
+                // Sürüş ve bekleme süresi takibi
+                if (this.state === 'idle') {
+                    stats.idleTime += (dt / 1000) * params.simSpeed;
+                    return;
+                } else {
+                    stats.drivingTime += (dt / 1000) * params.simSpeed;
+                }
+
+                // Telemetri verisi üretimi (Saniyede ortalama 1 satır gps logu)
+                if (Math.random() < 0.1 * params.simSpeed) {
+                    stats.telemetryCount++;
+                }
+
+                let targetX = this.state === 'delivering' ? this.targetCustomer.x : depot.x;
+                let targetY = this.state === 'delivering' ? this.targetCustomer.y : depot.y;
+
+                let vStats = VEHICLE_STATS[params.vehicleType];
+                
+                // trafficResist: 1 means no slowdown, 0 means full slowdown
+                let trafficPenalty = 1 - (params.traffic / 100) * (1 - vStats.trafficResist); 
+                let weatherMulti = WEATHER_SPEED_MULTI[params.weather];
+                let currentSpeed = BASE_SPEED * vStats.speedMulti * weatherMulti * trafficPenalty * params.simSpeed * (dt / 16);
+
+                let dx = targetX - this.x;
+                let dy = targetY - this.y;
+                let dist = Math.sqrt(dx * dx + dy * dy);
+
+                // Add to trail
+                this.trail.push({x: this.x, y: this.y});
+                if (this.trail.length > 15) this.trail.shift();
+
+                let distanceMoved = 0;
+                if (dist < currentSpeed) {
+                    distanceMoved = dist;
+                    this.x = targetX;
+                    this.y = targetY;
+                    
+                    if (this.state === 'delivering') {
+                        this.handleDeliveryAttempt();
+                    } else if (this.state === 'returning') {
+                        this.state = 'idle';
+                        this.trail = [];
+                        logEvent(`Kurye ${this.id} depoya döndü.`);
+                    }
+                } else {
+                    distanceMoved = currentSpeed;
+                    this.x += (dx / dist) * currentSpeed;
+                    this.y += (dy / dist) * currentSpeed;
+                }
+                
+                let distKm = distanceMoved * DISTANCE_SCALE;
+                stats.totalDistance += distKm;
+                if (this.state === 'returning') {
+                    stats.deadDistance += distKm; // Ölü kilometre
+                }
+                stats.co2 += distKm * vStats.co2PerKm;
+            }
+
+            handleDeliveryAttempt() {
+                let failChance = (params.customerAbsence / 100) + WEATHER_FAIL_RISK[params.weather];
+                let isSuccess = Math.random() > failChance;
+                let deliveryTime = simTime - this.packageCreatedAt;
+
+                if (isSuccess) {
+                    stats.success++;
+                    stats.totalDeliveryTime += deliveryTime;
+                    createExplosion(this.x, this.y, '#10b981'); // Success green
+                    logEvent(`Sipariş #${this.targetCustomer.id} -> Teslim Edildi (Kurye ${this.id})`, 'success');
+                } else {
+                    stats.failed++;
+                    createExplosion(this.x, this.y, '#ef4444'); // Fail red
+                    logEvent(`Sipariş #${this.targetCustomer.id} -> Teslim Edilemedi (Müşteri Yok/Kaza)`, 'error');
+                }
+
+                customers = customers.filter(c => c.id !== this.targetCustomer.id);
+                this.state = 'returning';
+                this.targetCustomer = null;
+                this.currentPackageId = null;
+            }
+
+            draw(ctx) {
+                if (this.state === 'idle') return; // Don't draw if idle at depot
+
+                let color = this.state === 'delivering' ? '#f59e0b' : '#94a3b8'; // Amber or Gray
+                
+                // Draw trail
+                if (this.trail.length > 0) {
+                    ctx.beginPath();
+                    ctx.moveTo(this.trail[0].x, this.trail[0].y);
+                    for(let i=1; i<this.trail.length; i++) {
+                        ctx.lineTo(this.trail[i].x, this.trail[i].y);
+                    }
+                    ctx.strokeStyle = color;
+                    ctx.globalAlpha = 0.3;
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                    ctx.globalAlpha = 1;
+                }
+
+                // Draw courier
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = color;
+                ctx.fillStyle = color;
+                
+                // Draw as a small triangle pointing to movement direction
+                let angle = 0;
+                if (this.trail.length > 1) {
+                    let last = this.trail[this.trail.length - 1];
+                    let prev = this.trail[this.trail.length - 2];
+                    angle = Math.atan2(last.y - prev.y, last.x - prev.x);
+                } else if (this.targetCustomer) {
+                    angle = Math.atan2(this.targetCustomer.y - this.y, this.targetCustomer.x - this.x);
+                } else {
+                    angle = Math.atan2(depot.y - this.y, depot.x - this.x);
+                }
+
+                ctx.translate(this.x, this.y);
+                ctx.rotate(angle);
+                ctx.beginPath();
+                ctx.moveTo(10, 0);
+                ctx.lineTo(-6, 6);
+                ctx.lineTo(-6, -6);
+                ctx.closePath();
+                ctx.fill();
+                ctx.rotate(-angle);
+                ctx.translate(-this.x, -this.y);
+                
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        // --- CORE LOGIC ---
+        let customerIdCounter = 1;
+
+        function generateOrder() {
+            let margin = 50;
+            let x = margin + Math.random() * (canvas.width - margin * 2);
+            let y = margin + Math.random() * (canvas.height - margin * 2);
+            
+            // avoid depot
+            let dx = x - depot.x;
+            let dy = y - depot.y;
+            if(Math.sqrt(dx*dx + dy*dy) < 80) {
+                x += 100;
+                y += 100;
+            }
+
+            let customer = new Customer(customerIdCounter++, x, y);
+            customers.push(customer);
+            pendingPackages.push(customer);
+            
+            // Olay Logu: Hazırlanıyor
+            logEvent(`Sipariş #${customer.id} [${customer.priority}] -> Hazırlanıyor`, "normal");
+        }
+
+        function assignPackages() {
+            let idleCouriers = couriers.filter(c => c.state === 'idle');
+            
+            while (pendingPackages.length > 0 && idleCouriers.length > 0) {
+                let pkg = pendingPackages.shift();
+                let courier = idleCouriers.shift();
+                
+                courier.state = 'delivering';
+                courier.targetCustomer = pkg;
+                courier.currentPackageId = pkg.id;
+                courier.packageCreatedAt = pkg.createdAt;
+                courier.trail = [];
+                
+                // Olay Logu: Kuryeye Zimmetlendi / Yola Çıktı
+                logEvent(`Sipariş #${pkg.id} -> Kurye ${courier.id}'ye Zimmetlendi & Yola Çıktı`, "info");
+            }
+        }
+
+        function initCouriers() {
+            couriers = [];
+            for (let i = 0; i < params.courierCount; i++) {
+                couriers.push(new Courier(i + 1));
+            }
+        }
+
+        function resetSimulation() {
+            isRunning = false;
+            simTime = 0;
+            customerIdCounter = 1;
+            customers = [];
+            pendingPackages = [];
+            particles = [];
+            stats.success = 0;
+            stats.failed = 0;
+            stats.totalDeliveryTime = 0;
+            stats.totalDistance = 0;
+            stats.deadDistance = 0;
+            stats.co2 = 0;
+            stats.drivingTime = 0;
+            stats.idleTime = 0;
+            stats.telemetryCount = 0;
+            
+            document.getElementById('eventLogs').innerHTML = '';
+            logEvent("Simülasyon sıfırlandı.", "info");
+            
+            initCouriers();
+            updateUI();
+            draw();
+        }
+
+        function formatTime(seconds) {
+            let m = Math.floor(seconds / 60);
+            let s = Math.floor(seconds % 60);
+            return `${m}:${s.toString().padStart(2, '0')}`;
+        }
+
+        function logEvent(message, type = 'normal') {
+            const logs = document.getElementById('eventLogs');
+            const li = document.createElement('li');
+            
+            let color = 'inherit';
+            if(type === 'error') color = 'var(--danger)';
+            if(type === 'success') color = 'var(--success)';
+            if(type === 'info') color = 'var(--accent-primary)';
+
+            li.innerHTML = `<span class="time">[${formatTime(simTime)}]</span> <span class="msg" style="color: ${color}">${message}</span>`;
+            logs.prepend(li);
+            
+            if (logs.children.length > 50) {
+                logs.removeChild(logs.lastChild);
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('statSuccess').innerText = stats.success;
+            document.getElementById('statFailed').innerText = stats.failed;
+            
+            let avgTime = stats.success > 0 ? (stats.totalDeliveryTime / stats.success) : 0;
+            document.getElementById('statAvgTime').innerText = (avgTime / 60).toFixed(1) + ' dk';
+            
+            document.getElementById('statDistance').innerText = stats.totalDistance.toFixed(2) + ' km';
+            document.getElementById('statDeadDistance').innerText = stats.deadDistance.toFixed(2) + ' km';
+            
+            let totalAttempts = stats.success + stats.failed;
+            let successRate = totalAttempts > 0 ? (stats.success / totalAttempts) * 100 : 0;
+            document.getElementById('statSuccessRate').innerText = successRate.toFixed(1) + '%';
+
+            document.getElementById('statCO2').innerText = stats.co2.toFixed(2) + ' kg';
+            
+            document.getElementById('statDriveIdle').innerText = `${(stats.drivingTime / 60).toFixed(1)} / ${(stats.idleTime / 60).toFixed(1)} dk`;
+            document.getElementById('statTelemetry').innerText = stats.telemetryCount;
+        }
+
+        function drawGrid(ctx, w, h) {
+            ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+            ctx.lineWidth = 1;
+            let gridSize = 40;
+            
+            mapOffset += 0.2 * params.simSpeed;
+            if (mapOffset > gridSize) mapOffset = 0;
+
+            ctx.beginPath();
+            // Verticals
+            for(let x = 0; x < w; x += gridSize) {
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, h);
+            }
+            // Horizontals
+            for(let y = (mapOffset % gridSize) - gridSize; y < h; y += gridSize) {
+                ctx.moveTo(0, y);
+                ctx.lineTo(w, y);
+            }
+            ctx.stroke();
+        }
+
+        function drawDepot(ctx) {
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = '#38bdf8';
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 3;
+            
+            ctx.beginPath();
+            ctx.roundRect(depot.x - depot.size/2, depot.y - depot.size/2, depot.size, depot.size, 8);
+            ctx.fill();
+            ctx.stroke();
+
+            // Inner icon
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(depot.x, depot.y, depot.size/4, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.shadowBlur = 0;
+
+            // Draw text
+            ctx.fillStyle = '#fff';
+            ctx.font = '10px Inter';
+            ctx.textAlign = 'center';
+            ctx.fillText('DEPO', depot.x, depot.y + depot.size/2 + 15);
+        }
+
+        function drawWeather(ctx) {
+            if(params.weather === 'rainy') {
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.05)';
+                ctx.fillRect(0,0,canvas.width, canvas.height);
+            } else if (params.weather === 'snowy') {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+                ctx.fillRect(0,0,canvas.width, canvas.height);
+            }
+        }
+
+        function draw() {
+            // Background
+            ctx.fillStyle = '#0b1120';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            drawGrid(ctx, canvas.width, canvas.height);
+            drawWeather(ctx);
+
+            drawDepot(ctx);
+            customers.forEach(c => c.draw(ctx));
+            couriers.forEach(c => c.draw(ctx));
+            
+            // Particles
+            for(let i=particles.length-1; i>=0; i--) {
+                let p = particles[i];
+                p.update();
+                p.draw(ctx);
+                if(p.life <= 0) particles.splice(i, 1);
+            }
+        }
+
+        function gameLoop(timestamp) {
+            if (!isRunning) return;
+            
+            if (!lastTime) lastTime = timestamp;
+            let dt = timestamp - lastTime;
+            lastTime = timestamp;
+            
+            // Limit dt to avoid massive jumps if tab is inactive
+            if(dt > 100) dt = 16;
+
+            simTime += (dt / 1000) * params.simSpeed;
+            
+            orderTimer += dt * params.simSpeed;
+            let timePerOrder = 1000 / params.orderRate;
+            
+            if (orderTimer >= timePerOrder) {
+                let ordersToGenerate = Math.floor(orderTimer / timePerOrder);
+                for(let i=0; i<ordersToGenerate; i++) generateOrder();
+                orderTimer = orderTimer % timePerOrder;
+            }
+            
+            assignPackages();
+            couriers.forEach(c => c.update(dt));
+            
+            draw();
+            updateUI();
+            
+            requestAnimationFrame(gameLoop);
+        }
+
+        // --- EVENT LISTENERS ---
+        document.getElementById('btnStart').addEventListener('click', () => {
+            if (!isRunning) {
+                isRunning = true;
+                lastTime = performance.now();
+                requestAnimationFrame(gameLoop);
+                logEvent("Simülasyon başlatıldı.", "info");
+            }
+        });
+
+        document.getElementById('btnPause').addEventListener('click', () => {
+            isRunning = false;
+            logEvent("Simülasyon duraklatıldı.", "info");
+        });
+
+        document.getElementById('btnReset').addEventListener('click', resetSimulation);
+
+        function bindSlider(id, paramKey, valId) {
+            const el = document.getElementById(id);
+            const valEl = document.getElementById(valId);
+            
+            el.addEventListener('input', (e) => {
+                let val = parseFloat(e.target.value);
+                params[paramKey] = val;
+                valEl.innerText = val;
+                
+                if (paramKey === 'courierCount') {
+                    if (val > couriers.length) {
+                        for(let i=couriers.length; i<val; i++) couriers.push(new Courier(i+1));
+                    } else if (val < couriers.length) {
+                        couriers.splice(val);
+                    }
+                }
+            });
+        }
+
+        bindSlider('sliderTraffic', 'traffic', 'valTraffic');
+        bindSlider('sliderCustomerAbsence', 'customerAbsence', 'valCustomerAbsence');
+        bindSlider('sliderOrderRate', 'orderRate', 'valOrderRate');
+        bindSlider('sliderCourierCount', 'courierCount', 'valCourierCount');
+        bindSlider('sliderSimSpeed', 'simSpeed', 'valSimSpeed');
+
+        document.getElementById('selectWeather').addEventListener('change', (e) => {
+            params.weather = e.target.value;
+            logEvent(`Hava durumu değişti: ${e.target.options[e.target.selectedIndex].text}`, "info");
+        });
+
+        document.getElementById('selectVehicleType').addEventListener('change', (e) => {
+            params.vehicleType = e.target.value;
+            logEvent(`Filo araç tipi güncellendi: ${e.target.options[e.target.selectedIndex].text}`, "info");
+        });
+
+        // Initialize and Auto-start
+        resizeCanvas();
+        initCouriers();
+        draw();
+        updateUI();
+        
+        // Auto-start simulation immediately
+        isRunning = true;
+        lastTime = performance.now();
+        requestAnimationFrame(gameLoop);
+        logEvent("Simülasyon otomatik başlatıldı.", "info");
+
+    </script>
+</body>
+</html>
